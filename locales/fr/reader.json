@@ -1,4 +1,6 @@
 {
+  "shortcuts": "Placez le focus sur le numéro d’un verset. Les flèches haut et bas changent de verset. La barre d’espace lance ou met en pause la lecture.",
+  "audioPaused": "Lecture en pause.",
   "resume": "Reprendre la lecture",
   "reference": "{name}, verset {n}",
   "toggle": "Marquer le verset {n}",

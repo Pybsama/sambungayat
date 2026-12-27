@@ -8,6 +8,8 @@ type Session = {
   gap: number;
   reciter: ReciterId;
   phase: "loading" | "ready" | "gap";
+  // Only set during a manual pause, including while loading or between repeats.
+  resume?: () => void;
 };
 
 export function initReaderAudio(section: HTMLElement): void {
@@ -50,7 +52,7 @@ export function initReaderAudio(section: HTMLElement): void {
   };
 
   const play = (session: Session) => {
-    if (document.hidden || session.phase !== "ready") return;
+    if (document.hidden || session.resume || session.phase !== "ready") return;
     const request = ++attempt;
     void audio.play().catch(() => {
       if (request === attempt) fail(session);
@@ -85,6 +87,10 @@ export function initReaderAudio(section: HTMLElement): void {
     session.phase = "gap";
     const advance = () => {
       if (active !== session) return;
+      if (session.resume) {
+        session.resume = advance;
+        return;
+      }
       session.playback = next;
       if (next.ayah === previous) {
         audio.currentTime = 0;
@@ -113,9 +119,16 @@ export function initReaderAudio(section: HTMLElement): void {
     if (!button || !row) return;
 
     const ayah = Number(button.dataset.audioAyah);
-    const wasActive = active?.playback.ayah === ayah;
+    if (active?.playback.ayah === ayah) {
+      if (!active.resume) return stop();
+      const resume = active.resume;
+      delete active.resume;
+      status.textContent = "";
+      mark(ayah, true);
+      resume();
+      return;
+    }
     stop();
-    if (wasActive) return;
 
     const mode = row.querySelector<HTMLSelectElement>("[data-audio-mode]")?.value;
     const count = PLAY_COUNTS.find((value) => String(value) === mode) ?? 1;
@@ -130,6 +143,42 @@ export function initReaderAudio(section: HTMLElement): void {
     mark(ayah, true);
     stopButton.hidden = false;
     void load(active);
+  });
+
+  const links = Array.from(reader.querySelectorAll<HTMLAnchorElement>('a[id^="ayah-label-"]'));
+  for (const link of links) link.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown Space");
+  section.querySelector("[data-reader-shortcuts]")?.removeAttribute("hidden");
+
+  reader.addEventListener("keydown", (event) => {
+    const link = event.target;
+    if (!(link instanceof HTMLAnchorElement) || link.isContentEditable || event.isComposing) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const index = links.indexOf(link);
+    if (index < 0) return;
+
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      const next = links[index + (event.key === "ArrowUp" ? -1 : 1)];
+      if (!next) return;
+      event.preventDefault();
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: "nearest" });
+    } else if (event.key === " ") {
+      event.preventDefault();
+      if (event.repeat) return;
+      const button = link.closest("li")?.querySelector<HTMLButtonElement>("[data-audio-ayah]");
+      if (!button) return;
+      const session = active;
+      if (!session || session.playback.ayah !== Number(button.dataset.audioAyah) || session.resume) {
+        button.click();
+        return;
+      }
+
+      session.resume = () => play(session);
+      attempt++;
+      audio.pause();
+      mark(session.playback.ayah, false);
+      status.textContent = status.dataset.audioPaused ?? "";
+    }
   });
 
   stopButton.addEventListener("click", stop);

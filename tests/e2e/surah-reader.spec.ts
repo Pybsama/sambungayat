@@ -92,13 +92,8 @@ test("reader fetches the selected reciter on demand and stops a failed loop", as
   await expect(button).toBeEnabled();
 });
 
-test("reader repeats and advances through downloaded audio offline", async ({ page, context }) => {
-  await page.goto("/");
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.goto("/en/surah/an-nas");
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-
-  const wav = Buffer.alloc(44 + 2400, 128);
+function silentWav(samples: number) {
+  const wav = Buffer.alloc(44 + samples, 128);
   wav.write("RIFF", 0);
   wav.writeUInt32LE(wav.length - 8, 4);
   wav.write("WAVEfmt ", 8);
@@ -111,6 +106,75 @@ test("reader repeats and advances through downloaded audio offline", async ({ pa
   wav.writeUInt16LE(8, 34);
   wav.write("data", 36);
   wav.writeUInt32LE(wav.length - 44, 40);
+  return wav;
+}
+
+test("reader arrows follow ayah order in RTL and leave other controls alone", async ({ page }) => {
+  await page.goto("/ar/surah/an-nas");
+  const first = page.locator("#ayah-label-1");
+  const second = page.locator("#ayah-label-2");
+  await expect(page.locator("[data-audio-ayah]").first()).toBeVisible();
+  await first.press("ArrowDown");
+  await expect(second).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(first).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(first).toBeFocused();
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(first).toBeFocused();
+
+  const mode = page.locator("#ayah-1 [data-audio-mode]");
+  // Some browsers open the picker on ArrowDown instead of changing its value.
+  const allowed = await mode.evaluate((select) =>
+    select.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })),
+  );
+  expect(allowed).toBe(true);
+  const bookmark = page.locator("#ayah-1 [data-bookmark-ayah]");
+  await bookmark.press("Space");
+  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-reader-audio]")).not.toHaveAttribute("src");
+});
+
+test("Space on an ayah link pauses and resumes without restarting the audio", async ({ page }) => {
+  await page.route("https://everyayah.com/**", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      contentType: "audio/wav",
+      body: silentWav(80000),
+    }),
+  );
+  await page.goto("/en/surah/an-nas");
+  const audio = page.locator("[data-reader-audio]");
+  const button = page.locator("#ayah-2 [data-audio-ayah]");
+  await expect(page.locator("[data-reader-shortcuts]")).toContainText("Space");
+  await expect(button).toBeVisible();
+  await page.locator("#ayah-label-2").press("Space");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  const position = () => audio.evaluate((el: HTMLAudioElement) => el.currentTime);
+  await expect.poll(position).toBeGreaterThan(0.1);
+  await page.keyboard.down("Space");
+  await page.keyboard.down("Space");
+  await page.keyboard.up("Space");
+  await expect(audio).toHaveJSProperty("paused", true);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("[data-audio-status]")).toHaveText("Audio paused.");
+  const pausedAt = await position();
+  expect(pausedAt).toBeGreaterThan(0);
+  await page.keyboard.press("Space");
+  await expect.poll(position).toBeGreaterThan(pausedAt);
+  await expect(page.locator("[data-audio-status]")).toBeEmpty();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Stop audio" }).click();
+  await expect(audio).not.toHaveAttribute("src");
+});
+
+test("reader repeats and advances through downloaded audio offline", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.goto("/en/surah/an-nas");
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+  const wav = silentWav(2400);
   const reciter = "Husary_128kbps";
   const urls = [5, 6].map((ayah) => audioUrl(reciter, 114, ayah));
   await page.evaluate(async ({ wav, urls, reciter, cacheName }) => {
@@ -222,6 +286,7 @@ test("saved controls and visibility apply before reader modules load", async ({ 
   await expect(page.getByRole("checkbox", { name: "Show translation" })).not.toBeChecked();
   const first = page.locator("#ayah-1");
   await expect(first.locator("[data-audio-ayah]")).toBeHidden();
+  await expect(page.locator("[data-reader-shortcuts]")).toBeHidden();
   await expect(first.locator("p[lang=ar]")).toBeHidden();
   await expect(first.locator("p:not([lang])")).toBeHidden();
 });

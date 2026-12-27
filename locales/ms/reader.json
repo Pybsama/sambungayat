@@ -1,4 +1,6 @@
 {
+  "shortcuts": "Fokus pada nombor ayat. Gunakan anak panah atas dan bawah untuk beralih antara ayat dan bar ruang untuk memainkan atau menjeda audio.",
+  "audioPaused": "Audio dijeda.",
   "resume": "Sambung bacaan",
   "reference": "{name}, ayat {n}",
   "toggle": "Tandakan ayat {n}",

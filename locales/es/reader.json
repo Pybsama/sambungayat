@@ -1,4 +1,6 @@
 {
+  "shortcuts": "Con el foco en el número de una aleya, usa las flechas arriba y abajo para cambiar de aleya y la barra espaciadora para reproducir o pausar el audio.",
+  "audioPaused": "Audio en pausa.",
   "resume": "Continuar la lectura",
   "reference": "{name}, aleya {n}",
   "toggle": "Marcar la aleya {n}",

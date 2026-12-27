@@ -1,4 +1,6 @@
 {
+  "shortcuts": "Fokuskan nomor ayat. Gunakan panah atas dan bawah untuk berpindah ayat, lalu spasi untuk memutar atau menjeda audio.",
+  "audioPaused": "Audio dijeda.",
   "resume": "Lanjut baca",
   "reference": "{name}, ayat {n}",
   "toggle": "Tandai ayat {n}",

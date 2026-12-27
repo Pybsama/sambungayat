@@ -1,4 +1,6 @@
 {
+  "shortcuts": "Fokussiere eine Versnummer. Mit den Pfeiltasten nach oben und unten wechselst du den Vers. Die Leertaste startet oder pausiert die Wiedergabe.",
+  "audioPaused": "Wiedergabe pausiert.",
   "resume": "Weiterlesen",
   "reference": "{name}, Vers {n}",
   "toggle": "Vers {n} als Lesezeichen markieren",

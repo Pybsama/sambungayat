@@ -1,4 +1,6 @@
 {
+  "shortcuts": "Focus an ayah number. Use the up and down arrows to move between ayahs and Space to play or pause.",
+  "audioPaused": "Audio paused.",
   "resume": "Continue reading",
   "reference": "{name}, ayah {n}",
   "toggle": "Bookmark ayah {n}",

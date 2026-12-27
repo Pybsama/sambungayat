@@ -1,4 +1,6 @@
 {
+  "shortcuts": "Ayet numarasına odaklanın. Ayetler arasında geçiş yapmak için yukarı ve aşağı ok tuşlarını, sesi oynatmak veya duraklatmak için boşluk tuşunu kullanın.",
+  "audioPaused": "Ses duraklatıldı.",
   "resume": "Okumaya devam et",
   "reference": "{name}, {n}. ayet",
   "toggle": "{n}. ayeti yer imlerine ekle",
