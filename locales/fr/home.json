@@ -17,6 +17,7 @@
   "form.submit": "Commencer le quiz",
   "daily.title": "Défi du jour",
   "daily.desc": "Les mêmes 10 questions pour tout le monde, chaque jour. Partagez votre score.",
+  "daily.streak": "Jours d'affilée : {n}",
   "how.heading": "Comment ça marche",
   "how.1.t": "Choisissez un mode et un juz",
   "how.1.d": "Commencez par le juz que vous mémorisez, par exemple le Juz 30. Cinq, dix ou vingt questions.",

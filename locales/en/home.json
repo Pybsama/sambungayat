@@ -17,6 +17,7 @@
   "form.submit": "Start quiz",
   "daily.title": "Daily Challenge",
   "daily.desc": "The same 10 questions for everyone, every day. Share your score.",
+  "daily.streak": "Day streak: {n}",
   "how.heading": "How it works",
   "how.1.t": "Choose a mode and juz",
   "how.1.d": "Start with the juz you are memorizing, for example Juz 30. Five, ten, or twenty questions.",

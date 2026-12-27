@@ -17,6 +17,7 @@
   "form.submit": "Sınava başla",
   "daily.title": "Günlük Meydan Okuma",
   "daily.desc": "Her gün herkes için aynı 10 soru. Skorunu paylaş.",
+  "daily.streak": "Seri: {n} gün",
   "how.heading": "Nasıl çalışır",
   "how.1.t": "Mod ve cüz seç",
   "how.1.d": "Ezberlediğin cüzle başla, örneğin Cüz 30. Beş, on ya da yirmi soru.",

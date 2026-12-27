@@ -143,6 +143,7 @@ const faqMoreHtml = rich(h("faq.more"), {
             <span class="flex-1">
               <span class="block text-lg font-extrabold text-accent">{h("daily.title")}</span>
               <span class="block text-sm text-muted">{h("daily.desc")}</span>
+              <span class="num text-sm font-semibold text-accent" data-daily-streak={h("daily.streak")} hidden></span>
             </span>
             <svg class="size-5 shrink-0 text-accent rtl:-scale-x-100" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           </a>
@@ -253,7 +254,26 @@ const faqMoreHtml = rich(h("faq.more"), {
 
 <script type="application/json" id="home-setup-dict" set:html={JSON.stringify(setupDict)} />
 <script>
+  import { jakartaDate } from "@sambungayat/quiz-engine/quiz/daily";
+  import { t } from "../lib/i18n/core";
   import { isNative } from "../lib/native/platform";
+  import { getDaily } from "../lib/storage/daily";
+  import { computeStreak } from "../lib/streak";
+
+  const streak = document.querySelector<HTMLElement>("[data-daily-streak]");
+  if (streak) {
+    const dict = { streak: streak.dataset.dailyStreak! };
+    const refresh = () => {
+      const { current } = computeStreak(Object.keys(getDaily() ?? {}), jakartaDate());
+      streak.hidden = current === 0;
+      streak.textContent = current ? t(dict, "streak", { n: current }) : "";
+    };
+    refresh();
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) refresh();
+    });
+    window.addEventListener("storage", refresh);
+  }
 
   // Play/Apple policy: no external payment links inside the app.
   if (isNative()) document.querySelector("[data-hide-in-app]")?.remove();

@@ -243,6 +243,30 @@ test("result offers to retry only the wrong answers", async ({ page }) => {
   await expect(page.getByText(/Soal 1 dari/)).toBeVisible();
 });
 
+test("the home card keeps the daily streak across Jakarta midnight until a day is missed", async ({ page }) => {
+  const card = page.getByRole("link", { name: /^Tantangan Harian/ });
+  const streak = card.getByText(/Hari beruntun/);
+  await page.clock.setFixedTime(new Date("2026-11-21T16:59:00Z"));
+  await page.goto("/");
+  await expect(card).toBeVisible();
+  await expect(streak).toBeHidden();
+
+  for (const day of [1, 2]) {
+    await card.press("Enter");
+    await answerAll(page);
+    await expect(page.getByText(`Hari beruntun: ${day} (terbaik ${day})`).first()).toBeVisible();
+    if (day === 1) await page.clock.setFixedTime(new Date("2026-11-21T17:01:00Z"));
+    await page.goto("/");
+    await expect(streak).toBeVisible();
+    await expect(streak).toHaveText(`Hari beruntun: ${day}`);
+  }
+
+  await page.clock.setFixedTime(new Date("2026-11-23T17:01:00Z"));
+  await page.reload();
+  await expect(card).toBeVisible();
+  await expect(streak).toBeHidden();
+});
+
 test("daily result shows the day streak and exports a result image", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "canShare", { value: () => false });

@@ -17,6 +17,7 @@
   "form.submit": "Quiz starten",
   "daily.title": "Tägliche Challenge",
   "daily.desc": "Jeden Tag dieselben 10 Fragen für alle. Teile dein Ergebnis.",
+  "daily.streak": "Tage in Folge: {n}",
   "how.heading": "So funktioniert es",
   "how.1.t": "Modus und Dschuz wählen",
   "how.1.d": "Beginne mit dem Dschuz, den du gerade auswendig lernst, zum Beispiel Dschuz 30. Fünf, zehn oder zwanzig Fragen.",

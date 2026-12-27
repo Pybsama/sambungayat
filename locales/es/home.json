@@ -17,6 +17,7 @@
   "form.submit": "Empezar el cuestionario",
   "daily.title": "Reto diario",
   "daily.desc": "Las mismas 10 preguntas para todos, cada día. Comparte tu puntuación.",
+  "daily.streak": "Días seguidos: {n}",
   "how.heading": "Cómo funciona",
   "how.1.t": "Elige un modo y un yuz",
   "how.1.d": "Empieza por el yuz que estás memorizando, por ejemplo el Yuz 30. Cinco, diez o veinte preguntas.",
